@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "odin"
-version = "2.11"
+version = "2.11.1"
 description = "Data-structure definition/validation/traversal, mapping and serialisation toolkit for Python"
 readme = "README.md"
 requires-python = ">=3.10"
