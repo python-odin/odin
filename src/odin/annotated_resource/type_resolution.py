@@ -1,5 +1,6 @@
 """Methods for resolving types to fields."""
 
+import copy
 import datetime
 import enum
 import functools
@@ -311,7 +312,13 @@ def _create_field_via_annotated(tp, value) -> BaseField:
     # Resolve sub-type and options
     tp, metadata = get_args(tp)
     if isinstance(metadata, Options):
-        options = metadata
+        # Field resolution mutates options, but annotations can be reused.
+        options = copy.copy(metadata)
+        options.base_args = metadata.base_args.copy()
+        options.field_args = metadata.field_args.copy()
+        options.field_args["validators"] = list(metadata.field_args["validators"])
+        if value is NotProvided:
+            value = metadata.field_args.get("default", NotProvided)
         options.field_args["default"] = value
     else:
         options = Options(value)
