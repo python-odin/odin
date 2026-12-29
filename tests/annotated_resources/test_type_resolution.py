@@ -182,6 +182,12 @@ class TestAnyField:
         (Dict[str, Book], odin.NotProvided, odin.DictOf, dict),
         # Types using annotation
         (
+            Annotated[list[str], odin.Options()],
+            odin.NotProvided,
+            odin.TypedListField,
+            odin.NotProvided,
+        ),
+        (
             Annotated[str, odin.Options(verbose_name="Foo")],
             odin.NotProvided,
             odin.StringField,
@@ -226,6 +232,27 @@ def test_process_attribute__where_type_is_supported(
 
     assert isinstance(actual, expected_field_type)
     assert actual.default == expected_default
+
+
+def test_annotated_default_factory_is_called_per_instance():
+    class WithListDefault(odin.AnnotatedResource):
+        items: Annotated[list[str], odin.Options(default=list)]
+
+    first = WithListDefault()
+    second = WithListDefault()
+    assert first.items == second.items == []
+    assert first.items is not second.items
+
+
+@pytest.mark.parametrize("value", [0, None])
+def test_annotated_default_override_is_local_to_the_field(value):
+    annotation = Annotated[int | None, odin.Options(default=7)]
+
+    overridden = type_resolution.process_attribute(annotation, value)
+    original = type_resolution.process_attribute(annotation)
+
+    assert overridden.default == value
+    assert original.default == 7
 
 
 def test_process_attribute__where_is_a_resource():
